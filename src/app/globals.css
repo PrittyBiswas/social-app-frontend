@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-bond-50: #fff5f7;
+  --color-bond-100: #ffe4ea;
+  --color-bond-200: #fecdd9;
+  --color-bond-300: #fda4b8;
+  --color-bond-400: #fb7185;
+  --color-bond-500: #f43f5e;
+  --color-bond-600: #e11d48;
+  --color-bond-700: #be123c;
+  --color-bond-800: #9f1239;
+  --color-bond-900: #881337;
+
+  --color-slate-850: #172033;
+  --color-slate-950: #0b1120;
+
+  --font-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background: var(--color-slate-950);
+  color: #e2e8f0;
+  font-family: var(--font-sans);
+}
+
+@keyframes story-ring {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.story-ring {
+  background: conic-gradient(
+    from 0deg,
+    #f43f5e,
+    #fb7185,
+    #fda4b8,
+    #818cf8,
+    #6366f1,
+    #f43f5e
+  );
+  animation: story-ring 4s linear infinite;
+}
