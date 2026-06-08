@@ -1,5 +1,7 @@
 # Bondly Connect
 
+LIVE LINK : https://social-app-frontend-beta.vercel.app/
+
 **Where stories meet community.**
 
 Bondly Connect is a modern social media platform that combines the best of **Facebook** (community, groups, events, marketplace) and **Instagram** (stories, visual feed, reels, explore). This repository contains the **frontend MVP** — a fully navigable UI shell with mock data, ready for backend integration.
