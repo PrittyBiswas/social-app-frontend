@@ -1,6 +1,7 @@
 # Bondly Connect
 
 LIVE LINK : https://social-app-frontend-beta.vercel.app/
+Backed : https://github.com/PrittyBiswas/social-app-backend
 
 **Where stories meet community.**
 
