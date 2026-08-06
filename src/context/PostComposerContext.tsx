@@ -18,6 +18,7 @@ type Post = {
   imageUrl?: string;
   avatarUrl?: string;
   likedBy?: string[];
+  reactions?: Record<string, string>;
 };
 
 type PostComposerContextValue = {
@@ -26,7 +27,7 @@ type PostComposerContextValue = {
   openComposer: () => void;
   closeComposer: () => void;
   addPost: (content: string) => Promise<void>;
-  likePostToggle: (postId: string) => Promise<void>;
+  likePostToggle: (postId: string, reaction?: string) => Promise<void>;
   refreshPosts: () => Promise<void>;
 };
 
@@ -67,21 +68,49 @@ export function PostComposerProvider({ children }: { children: React.ReactNode }
     }
   }, []);
 
-  const likePostToggle = useCallback(async (postId: string) => {
+  const likePostToggle = useCallback(async (postId: string, reaction?: string) => {
     // Optimistic UI update
     setPosts((prevPosts) =>
       prevPosts.map((post) => {
         if (post.id === postId) {
           const likedBy = post.likedBy || [];
-          const hasLiked = likedBy.includes("you");
-          const updatedLikedBy = hasLiked
-            ? likedBy.filter((u) => u !== "you")
-            : [...likedBy, "you"];
-          const likesCount = hasLiked ? Math.max(0, post.likes - 1) : post.likes + 1;
+          const reactions = post.reactions || {};
+          const currentReaction = reactions["you"];
+          
+          const updatedReactions = { ...reactions };
+          let updatedLikedBy = [...likedBy];
+          
+          if (reaction) {
+            if (currentReaction === reaction) {
+              // toggle off
+              delete updatedReactions["you"];
+              updatedLikedBy = updatedLikedBy.filter((u) => u !== "you");
+            } else {
+              // set new reaction
+              updatedReactions["you"] = reaction;
+              if (!updatedLikedBy.includes("you")) {
+                updatedLikedBy.push("you");
+              }
+            }
+          } else {
+            if (currentReaction) {
+              // toggle off
+              delete updatedReactions["you"];
+              updatedLikedBy = updatedLikedBy.filter((u) => u !== "you");
+            } else {
+              // default like
+              updatedReactions["you"] = "👍";
+              if (!updatedLikedBy.includes("you")) {
+                updatedLikedBy.push("you");
+              }
+            }
+          }
+
           return {
             ...post,
-            likes: likesCount,
+            likes: updatedLikedBy.length,
             likedBy: updatedLikedBy,
+            reactions: updatedReactions,
           };
         }
         return post;
@@ -89,7 +118,7 @@ export function PostComposerProvider({ children }: { children: React.ReactNode }
     );
 
     try {
-      const updatedPost = await likePost(postId, "you");
+      const updatedPost = await likePost(postId, "you", reaction);
       if (updatedPost) {
         // Sync with backend response if successful
         setPosts((prevPosts) =>
@@ -98,7 +127,6 @@ export function PostComposerProvider({ children }: { children: React.ReactNode }
       }
     } catch (error) {
       console.error("Failed to like post:", error);
-      // Revert could be implemented if necessary, but keep simple since it falls back gracefully
     }
   }, []);
 

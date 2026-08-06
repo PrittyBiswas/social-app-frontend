@@ -61,14 +61,14 @@ export async function createPost(content: string, author?: string, avatarUrl?: s
   }
 }
 
-export async function likePost(postId: string, username: string) {
+export async function likePost(postId: string, username: string, reaction?: string) {
   try {
     const res = await fetch(`${API_BASE_URL}/posts/${postId}/like`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ username }),
+      body: JSON.stringify({ username, reaction }),
     });
     if (!res.ok) {
       throw new Error(`Failed to like post: ${res.statusText}`);
